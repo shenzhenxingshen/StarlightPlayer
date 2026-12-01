@@ -3,8 +3,10 @@
 ## 当前正式 App：六份用户素材
 
 `prepare-bundled.mjs` 对应 `media/video/manifest.json` 的六份素材。
-当前 revision 为 `video-2026-11-19-v2`，不是下面历史四段原型的处理链。
+当前 revision 为 `video-2026-11-20-v3`，不是下面历史四段原型的处理链。
 源件仅校验、读取；输出必须是新目录，不覆盖原件。
+正文改用 `regular-cycle-candidate.mp4`，不再使用旧的“可重复多次的一遍-去数字2.mp4”；
+先按[正文重新裁取说明](regular-recut.md)准备它，再与其余五份原件组成输入目录。
 
 ```sh
 node tools/video-materials/prepare-bundled.mjs --help
@@ -13,9 +15,12 @@ node --test tools/video-materials/qr-treatment.test.mjs
 node scripts/verify-video-assets.mjs
 ```
 
-- 统一856×482、H.264 High@3.1、30fps、CRF21；原AAC音频包直接复制。
+- 统一856×482、H.264 High@3.1、CRF21；保留源帧率（正文25fps，其余30fps），
+  复制登记源件的AAC包。正文候选的上游裁取曾重新编码AAC，不等于原长视频音频无损复制。
 - 正文和最后一遍的固定二维码区域 `684,281,122,122` 使用局部插值；
   只允许匹配已审查源SHA-256和画布尺寸的素材。未增加标题、未裁字幕。
+- 新正文在缩放补边前，另处理数字区域 `100,324,112,80`。MP4 movie timescale设为44,100，
+  防止封装时将精确采样时长取整为毫秒。编码器改变时先重审，不能绕过源件哈希保护。
 - 六段均校验视频帧数、44,100 tick/秒下逐包PTS/持续时间、总时长、
   AAC数据包哈希、完整解码和压缩SSIM。带二维码处理的SSIM参考先应用相同处理，
   不能用该值宣称无痕修复。
@@ -35,7 +40,8 @@ python3 tools/video-materials/audit-qr.py \
 默认使用原件第300帧的 `688,285,114,113` 图案、0.75相关性阈值，逐帧全画幅搜索。
 JSON写stdout，进度/错误写stderr；可重定向保存结果。它只检查这个已知图案，
 不是通用二维码不存在的证明，也不代替字幕、修补背景的人工视觉验收。
-详见[本轮记录](../../docs/test-runs/2026-11-19-video-ui.md)。
+历史二维码处理见[11月19日记录](../../docs/test-runs/2026-11-19-video-ui.md)，
+新正文的逐帧检查见[11月20日记录](../../docs/test-runs/2026-11-20-regular-cycle-recut.md)。
 两项CLI目前只在macOS执行，未做Windows/Linux工具运行验收。
 
 正式六份衍生MP4进入Git并随App离线打包；原件和大体量检查产物放在忽略的

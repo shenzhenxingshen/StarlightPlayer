@@ -23,7 +23,7 @@ if (process.argv[2] === '--help' || process.argv[2] === '-h') {
   process.exit(0);
 }
 if (process.argv[2] === '--version') {
-  console.log('prepare-bundled 1.1.0');
+  console.log('prepare-bundled 1.2.0');
   process.exit(0);
 }
 if (process.argv.length !== 4 || process.argv.slice(2).some(arg => arg.startsWith('--'))) {
@@ -96,6 +96,7 @@ for (const entry of catalog.assets) {
   const original = probe(source);
   const treatment = qrTreatment(entry);
   const filter = [
+    treatment?.beforeScaleFilter,
     'scale=856:482:force_original_aspect_ratio=decrease,pad=856:482:(ow-iw)/2:(oh-ih)/2,setsar=1',
     treatment?.filter,
   ].filter(Boolean).join(',');
@@ -134,6 +135,8 @@ for (const entry of catalog.assets) {
       'passthrough',
       '-video_track_timescale',
       '90000',
+      '-movie_timescale',
+      String(catalog.timescale),
       '-c:a',
       'copy',
       '-movflags',
@@ -192,7 +195,7 @@ for (const entry of catalog.assets) {
     durationTicks: ticks,
     frames: Number(video.nb_frames),
     ssim,
-    ssimReference: treatment ? 'source scaled and identically QR-treated' : 'source scaled',
+    ssimReference: treatment ? 'source identically counter/QR-treated and scaled' : 'source scaled',
     treatment,
     audioUnchanged: true,
     videoPacketTimestampsUnchanged: true,
@@ -204,7 +207,7 @@ writeFileSync(
   JSON.stringify(
     {
       createdAt: new Date().toISOString(),
-      video: 'H.264 High@3.1, yuv420p, 856x482, 30fps, libx264 slow CRF21, faststart',
+      video: 'H.264 High@3.1, yuv420p, 856x482, source fps preserved (regular 25fps; others 30fps), libx264 slow CRF21, faststart',
       audio: 'AAC original bitstream copy (no resampling/re-encoding)',
       evidence,
     },

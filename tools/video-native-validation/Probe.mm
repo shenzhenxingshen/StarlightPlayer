@@ -130,13 +130,19 @@
   [self.window makeKeyAndVisible];
   NSArray *ids = @[@"intro49", @"salutation", @"regular", @"final", @"outro"];
   NSArray *counts = @[@1, @1, @48, @1, @1];
-  double salutationEnd = 5 + 1641990.0 / 44100;
-  double regularEnd = salutationEnd + 48 * 3242820.0 / 44100;
-  double finalEnd = regularEnd + 3435390.0 / 44100;
+  NSMutableDictionary<NSString *, NSNumber *> *durations = [NSMutableDictionary new];
+  for (NSDictionary *asset in self.manifest[@"assets"]) {
+    durations[asset[@"id"]] = @([asset[@"durationTicks"] doubleValue] /
+                              [self.manifest[@"timescale"] doubleValue]);
+  }
+  double salutationEnd = [durations[@"intro49"] doubleValue] + [durations[@"salutation"] doubleValue];
+  double regularDuration = [durations[@"regular"] doubleValue];
+  double regularEnd = salutationEnd + 48 * regularDuration;
+  double finalEnd = regularEnd + [durations[@"final"] doubleValue];
   self.scenarios = @[
     @{@"name":@"intro-salutation", @"ids":ids, @"repeats":counts, @"elapsed":@3, @"seconds":@4},
     @{@"name":@"salutation-regular", @"ids":ids, @"repeats":counts, @"elapsed":@(salutationEnd - 2), @"seconds":@4},
-    @{@"name":@"regular-repeat", @"ids":ids, @"repeats":counts, @"elapsed":@(salutationEnd + 3242820.0 / 44100 - 2), @"seconds":@4},
+    @{@"name":@"regular-repeat", @"ids":ids, @"repeats":counts, @"elapsed":@(salutationEnd + regularDuration - 2), @"seconds":@4},
     @{@"name":@"regular-final", @"ids":ids, @"repeats":counts, @"elapsed":@(regularEnd - 2), @"seconds":@4},
     @{@"name":@"final-outro", @"ids":ids, @"repeats":counts, @"elapsed":@(finalEnd - 2), @"seconds":@4},
     @{@"name":@"late-98", @"ids":@[@"intro98", @"salutation", @"regular", @"final", @"outro"], @"repeats":@[@1, @1, @97, @1, @1], @"elapsed":@3600, @"seconds":@3},

@@ -20,13 +20,21 @@ const task = (patch: Partial<VideoTask> = {}): VideoTask => ({
 });
 
 describe('完整视频流程日历与不可分割时间轴', () => {
+  it('重新裁取的正文用精确时长，不按旧素材或30fps取整', () => {
+    expect(VIDEO_CATALOG.revision).toBe('video-2026-11-20-v3');
+    const regular = VIDEO_CATALOG.assets.find(a => a.id === 'regular')!;
+    expect(regular.durationTicks).toBe(3252816);
+    expect(regular.durationTicks / VIDEO_CATALOG.timescale).toBe(73.76);
+    expect(regular.durationTicks).toBe((1844 * VIDEO_CATALOG.timescale) / 25);
+  });
+
   it.each([49, 98])('%i遍默认结构、所有逐帧边界、结束不循环', count => {
     const t = defaultVideoTasks()[count === 49 ? 0 : 1];
     const timeline = compileProgram(validateVideoTask(t, VIDEO_CATALOG));
     expect(t.sequence.map(s => s.repeat)).toEqual([1, 1, count - 1, 1, 1]);
     expect(timeline.totalCycles).toBe(count);
     expect(timeline.spans).toHaveLength(count + 3);
-    expect(timeline.totalTicks).toBe(count === 49 ? 164341590 : 323248590);
+    expect(timeline.totalTicks).toBe(count === 49 ? 164821398 : 324218202);
     for (const span of timeline.spans) {
       expect(locateTicks(timeline, span.startTicks)).toMatchObject({
         status: 'active',
